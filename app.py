@@ -19,11 +19,10 @@ from database import get_db_connection, init_db
 # --------------------------------------------------
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY")
 
-app.secret_key = os.environ.get(
-    "SECRET_KEY",
-    "smartstudy-local-development-key"
-)
+if not app.secret_key:
+    raise RuntimeError("SECRET_KEY environment variable is required")
 
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
@@ -667,6 +666,5 @@ init_db()
 # --------------------------------------------------
 # START FLASK APP
 # --------------------------------------------------
-
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)
