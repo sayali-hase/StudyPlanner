@@ -1,0 +1,594 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyPlanner | Student Dashboard</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    /* Compact profile layout */
+    #profileView .profile-card {
+      padding: 24px;
+      max-width: 100%;
+    }
+
+    #profileView .profile-preview {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #eeeaf8;
+    }
+
+    #profileView .profile-preview-avatar {
+      width: 68px;
+      height: 68px;
+      min-width: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: #f0ebff;
+      font-size: 36px;
+    }
+
+    #profileView .profile-preview-info h3 {
+      margin: 0 0 5px;
+      font-size: 21px;
+    }
+
+    #profileView .profile-preview-info p {
+      margin: 0 0 5px;
+      overflow-wrap: anywhere;
+    }
+
+    #profileView #profileGenderText {
+      color: #765cf0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    #profileView #profileForm {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 20px;
+    }
+
+    #profileView .gender-field {
+      grid-column: 1 / -1;
+    }
+
+    #profileView .gender-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    #profileView .gender-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 115px;
+      padding: 12px 16px;
+      border: 1px solid #ded8f5;
+      border-radius: 12px;
+      cursor: pointer;
+      background: #fff;
+      transition: 0.2s ease;
+    }
+
+    #profileView .gender-option:has(input:checked) {
+      border-color: #8066f5;
+      background: #f3efff;
+      box-shadow: 0 0 0 2px #8066f522;
+    }
+
+    #profileView .gender-option input {
+      width: 17px;
+      height: 17px;
+      accent-color: #7961f2;
+      cursor: pointer;
+    }
+
+    #profileView .gender-option span {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    #profileView .gender-hint {
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: #85809b;
+    }
+
+    #profileView #profileForm button[type="submit"] {
+      grid-column: 1 / -1;
+      width: 100%;
+    }
+
+    #profileView #profileMessage {
+      margin: 14px 0;
+    }
+
+    #sidebarProfileAvatar,
+    #topProfileAvatar {
+      cursor: pointer;
+    }
+
+    @media (max-width: 700px) {
+      #profileView .profile-card {
+        padding: 18px;
+      }
+
+      #profileView #profileForm {
+        grid-template-columns: 1fr;
+      }
+
+      #profileView .gender-field,
+      #profileView #profileForm button[type="submit"] {
+        grid-column: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard" aria-label="StudyPlanner home">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 8.5 12 4l9 4.5-9 4.5L3 8.5Z"/>
+            <path d="M6.5 10.5v5c3.4 2.8 7.6 2.8 11 0v-5M21 9v6"/>
+          </svg>
+        </span>
+        <span>StudyPlanner<small>YOUR LEARNING SPACE</small></span>
+      </a>
+
+      <div class="nav-label">WORKSPACE</div>
+
+      <nav class="nav-list">
+        <a class="nav-item active" href="#dashboard" data-view="dashboard"><span class="nav-icon">⌂</span> Dashboard</a>
+        <a class="nav-item" href="#planner" data-view="planner"><span class="nav-icon">▦</span> Study planner <span class="nav-count">NEW</span></a>
+        <a class="nav-item" href="#prediction" data-view="prediction"><span class="nav-icon">✧</span> Grade prediction</a>
+        <a class="nav-item" href="#progress" data-view="progress"><span class="nav-icon">↗</span> Progress analytics</a>
+        <a class="nav-item" href="#history" data-view="history"><span class="nav-icon">◷</span> Performance history</a>
+        <a class="nav-item" href="#recommendations" data-view="recommendations"><span class="nav-icon">✦</span> AI recommendations</a>
+        <a class="nav-item" href="#tasks" data-view="tasks"><span class="nav-icon">✓</span> Tasks &amp; goals</a>
+        <a class="nav-item" href="#timetable" data-view="timetable"><span class="nav-icon">▦</span> Timetable</a>
+        <a class="nav-item" href="#notes" data-view="notes"><span class="nav-icon">▤</span> Study notes</a>
+        <a class="nav-item" href="#quiz" data-view="quiz"><span class="nav-icon">?</span> Quiz &amp; practice</a>
+        <a class="nav-item" href="#focus" data-view="focus"><span class="nav-icon">◴</span> Focus timer</a>
+        <a class="nav-item" href="#profile" data-view="profile"><span class="nav-icon">◎</span> My profile</a>
+        <a class="nav-item" href="#settings" data-view="settings"><span class="nav-icon">⚙</span> Settings</a>
+        <a class="nav-item" href="#help" data-view="help"><span class="nav-icon">?</span> Help &amp; about</a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <div class="help-icon">✦</div>
+          <strong>Small steps, big goals.</strong>
+          <p>Build a routine that works for you. Your next best Study session starts here.</p>
+          <a href="#planner" data-view="planner">Plan my day <span>→</span></a>
+        </div>
+
+        <div class="profile">
+          <div class="avatar" id="sidebarProfileAvatar" title="Open profile" role="button" tabindex="0">👤</div>
+          <div class="profile-text">
+            <strong id="sidebarProfileName">Student</strong>
+            <span id="sidebarProfileGender">Learning account</span>
+          </div>
+          <span class="profile-menu">•••</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong id="pageName">Dashboard</strong></div>
+        <div class="top-actions">
+          <span class="today-label" id="todayLabel">Today</span>
+          <button type="button" class="top-logout-button" id="topLogoutButton" style="display:none;">Logout</button>
+          <div class="top-avatar" id="topProfileAvatar" title="Open profile" role="button" tabindex="0">👤</div>
+        </div>
+      </header>
+
+      <section class="view active-view" id="dashboardView">
+        <div class="welcome-row">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR PERSONAL LEARNING HUB</div>
+            <h1>Good morning, <span>Student!</span> <span class="wave">✦</span></h1>
+            <p class="subtitle">A little progress each day adds up to big results. Let's make today count.</p>
+          </div>
+          <a class="primary-button" href="#planner" data-view="planner"><span>＋</span> Plan a Study session</a>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-copy">
+            <div class="hero-tag"><span>✦</span> YOUR WEEKLY FOCUS</div>
+            <h2>Consistency beats<br><em>cramming.</em></h2>
+            <p>Make time for focused learning today. Your future self will thank you.</p>
+            <a class="hero-link" href="#planner" data-view="planner">Build my Study plan <span>→</span></a>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <div class="art-book"><div class="book-page"></div><div class="book-line"></div><div class="book-line short"></div><div class="book-line"></div></div>
+            <div class="art-spark spark-one">✦</div>
+            <div class="art-spark spark-two">✧</div>
+            <div class="art-plant"><span></span><i></i><b></b></div>
+            <div class="art-pill">FOCUS MODE</div>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <div><h2>Your overview</h2><p>Keep an eye on your learning journey.</p></div>
+          <span class="updated-label"><span class="live-dot"></span> Live dashboard</span>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span class="stat-icon purple">✧</span><span class="stat-caption">PREDICTIONS</span></div><div class="stat-value" id="totalPredictions">0</div><div class="stat-bottom"><span class="trend neutral">ML powered</span><span class="stat-note">Total grade checks</span></div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-icon mint">◷</span><span class="stat-caption">AVERAGE PREDICTED GRADE</span></div><div class="stat-value"><span id="averageGrade">—</span><small>/ 20</small></div><div class="stat-bottom"><span class="trend neutral">Out of 20</span><span class="stat-note">Across predictions</span></div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-icon peach">✓</span><span class="stat-caption">TODAY'S FOCUS</span></div><div class="stat-value">25<small> min</small></div><div class="stat-bottom"><span class="trend positive">Try a focus sprint</span><span class="stat-note">Suggested session</span></div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-icon blue">◎</span><span class="stat-caption">STUDY ROUTINE</span></div><div class="stat-value">1<small> goal</small></div><div class="stat-bottom"><span class="trend neutral">Start small</span><span class="stat-note">Plan one session</span></div></article>
+        </div>
+
+        <div class="content-grid">
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><h3>Performance insights</h3><p>Your five most recent grade predictions</p></div><a href="#progress" data-view="progress" class="text-link">View analytics →</a></div>
+            <div class="chart-wrap"><canvas id="performanceChart" aria-label="Recent predicted grades chart"></canvas><div class="chart-empty" id="chartEmpty">Your grade history will appear here after your first prediction.</div></div>
+          </article>
+          <article class="panel quick-panel">
+            <div class="panel-heading"><div><h3>Quick actions</h3><p>Make your next move</p></div></div>
+            <a class="quick-action" href="#prediction" data-view="prediction"><span class="quick-icon q-purple">✧</span><span><strong>Predict my grade</strong><small>Estimate your final score with AI</small></span><b>→</b></a>
+            <a class="quick-action" href="#planner" data-view="planner"><span class="quick-icon q-mint">▦</span><span><strong>Plan Study time</strong><small>Create a simple daily schedule</small></span><b>→</b></a>
+            <a class="quick-action" href="#progress" data-view="progress"><span class="quick-icon q-peach">↗</span><span><strong>Check my progress</strong><small>Review your prediction history</small></span><b>→</b></a>
+          </article>
+        </div>
+        <div class="footer-note">Made for steady progress <span>✦</span> <small>StudyPlanner  · Student Performance Assistant</small></div>
+      </section>
+
+      <section class="view" id="plannerView">
+        <div class="page-intro"><div class="eyebrow"><span class="eyebrow-dot"></span> PLAN WITH PURPOSE</div><h1>Your Study <span>planner</span></h1><p class="subtitle">Turn your goals into manageable Study sessions.</p></div>
+        <div class="planner-layout">
+          <article class="panel form-panel">
+            <div class="panel-heading"><div><h3>Create a Study session</h3><p>Choose a subject and set a realistic goal.</p></div><span class="panel-symbol">▦</span></div>
+            <form id="plannerForm" class="stack-form">
+              <label>Subject<input name="subject" required maxlength="60" placeholder="e.g. Mathematics"></label>
+              <div class="form-row"><label>Date<input type="date" name="date" id="planDate" required></label><label>Duration<select name="duration"><option value="25">25 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option></select></label></div>
+              <label>What do you want to achieve?<textarea name="goal" rows="3" maxlength="180" placeholder="e.g. Revise quadratic equations and solve 5 problems"></textarea></label>
+              <button class="primary-button full-button" type="submit">＋ Add to my plan</button>
+            </form>
+          </article>
+          <article class="panel schedule-panel">
+            <div class="panel-heading"><div><h3>My Study sessions</h3><p>Your planned tasks on this device</p></div><button class="subtle-button" id="clearPlans" type="button">Clear all</button></div>
+            <div id="studySessions" class="sessions-list"><div class="empty-state"><span>✦</span><strong>Your plan starts here</strong><p>Add a Study session to see it listed here.</p></div></div>
+          </article>
+        </div>
+        <div class="tip-banner"><span>✦</span><div><strong>Study tip</strong><p>Try a 25-minute focus session followed by a 5-minute break. Keep your goal specific and achievable.</p></div></div>
+      </section>
+
+      <section class="view" id="predictionView">
+        <div class="page-intro prediction-intro">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> MACHINE LEARNING · STUDENT INSIGHTS</div>
+          <h1>Grade <span>prediction</span></h1>
+          <p class="subtitle">Enter the student's academic details to estimate a final grade out of 20 using your trained machine-learning model.</p>
+        </div>
+        <div class="prediction-summary-strip"><div class="prediction-summary-icon">✧</div><div><strong>Make your estimate more useful</strong><p>Use accurate information from the student's records. The estimate is a guide for planning, not a guarantee of the final result.</p></div></div>
+        <div class="prediction-layout">
+          <article class="panel form-panel prediction-form-panel">
+            <div class="panel-heading"><div><h3>Student information</h3><p>Complete all fields using the ranges shown below.</p></div><span class="panel-symbol">✧</span></div>
+            <form id="predictionForm" class="stack-form">
+              <div class="prediction-field-group">
+                <div class="prediction-group-title"><span>01</span><div><strong>Student basics</strong><small>Age and study routine</small></div></div>
+                <div class="form-row">
+                  <label>Age <span class="field-hint">15–22 years</span><input type="number" name="age" min="15" max="22" value="16" step="1" required></label>
+                  <label>Weekly study time <span class="field-hint">Choose one level</span><select name="studytime" required><option value="1">Level 1 · Under 2 hours</option><option value="2">Level 2 · 2–5 hours</option><option value="3" selected>Level 3 · 5–10 hours</option><option value="4">Level 4 · Over 10 hours</option></select></label>
+                </div>
+              </div>
+              <div class="prediction-field-group">
+                <div class="prediction-group-title"><span>02</span><div><strong>Academic record</strong><small>Previous results and attendance</small></div></div>
+                <div class="form-row">
+                  <label>Past class failures <span class="field-hint">0–3</span><input type="number" name="failures" min="0" max="3" value="0" step="1" required></label>
+                  <label>Absences <span class="field-hint">0–100 days</span><input type="number" name="absences" min="0" max="100" value="2" step="1" required></label>
+                </div>
+                <div class="form-row">
+                  <label>First period grade (G1) <span class="field-hint">0–20 marks</span><input type="number" name="G1" min="0" max="20" step="0.1" value="12" required></label>
+                  <label>Second period grade (G2) <span class="field-hint">0–20 marks</span><input type="number" name="G2" min="0" max="20" step="0.1" value="13" required></label>
+                </div>
+              </div>
+              <div class="prediction-field-group">
+                <div class="prediction-group-title"><span>03</span><div><strong>Home and wellbeing</strong><small>Education, health and free time</small></div></div>
+               
+                <div class="form-row">
+                  <label>Health <span class="field-hint">1 = very poor · 5 = very good</span><select name="health" required><option value="1">1 · Very poor</option><option value="2">2 · Poor</option><option value="3">3 · Average</option><option value="4" selected>4 · Good</option><option value="5">5 · Very good</option></select></label>
+                  <label>Free time <span class="field-hint">1 = very low · 5 = very high</span><select name="freetime" required><option value="1">1 · Very low</option><option value="2">2 · Low</option><option value="3" selected>3 · Average</option><option value="4">4 · High</option><option value="5">5 · Very high</option></select></label>
+                </div>
+              </div>
+              <div class="notice"><span>ⓘ</span><div><strong>About this estimate</strong><br>Predictions depend on the model and the data it was trained on. They should not be treated as guaranteed marks or as a judgement of a student's ability.</div></div>
+              <div class="prediction-form-actions">
+                <button class="primary-button full-button" type="submit" id="predictButton">
+                  <span>✧</span> Predict final grade
+                </button>
+                <button class="subtle-button" type="reset" id="resetPrediction">
+                  Reset Form
+                </button>
+              </div>
+              <p class="form-error" id="predictionError" role="alert" aria-live="polite"></p>
+            </form>
+          </article>
+          <aside class="prediction-side">
+            <div class="result-card" id="resultCard" aria-live="polite">
+              <div class="result-score"><span id="predictedGrade">—</span><small>/ 20</small></div>
+              <div class="result-meter" role="progressbar" aria-label="Predicted grade out of 20" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><span id="resultMeter"></span></div>
+              <div class="result-level" id="resultLevel">Waiting for your first prediction</div>
+              <p id="resultMessage">Complete the student information and select “Predict final grade” to see your estimate.</p>
+              <div class="result-advice" id="resultAdvice">Your personalized study guidance will appear here after prediction.</div>
+              <div class="result-divider"></div><div class="result-foot"><span>Model output</span><strong>Random Forest ML</strong></div>
+            </div>
+            <div class="tip-card"><span class="tip-star">✦</span><strong>Use the result wisely</strong><p>Review the predicted grade with your recent marks, study habits and teacher feedback. Focus on small, consistent improvements.</p></div>
+            <div class="prediction-help-card"><strong>How to improve the estimate</strong><ul><li>Enter accurate previous grades.</li><li>Use the correct study-time level.</li><li>Update absences and past failures honestly.</li></ul></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="progressView">
+        <div class="page-intro"><div class="eyebrow"><span class="eyebrow-dot"></span> YOUR LEARNING JOURNEY</div><h1>Progress <span>analytics</span></h1><p class="subtitle">Review your recent grade predictions and spot patterns over time.</p></div>
+        <div class="stats-grid analytics-stats">
+          <article class="stat-card"><div class="stat-top"><span class="stat-icon purple">✧</span><span class="stat-caption">TOTAL PREDICTIONS</span></div><div class="stat-value" id="analyticsTotal">0</div><div class="stat-bottom"><span class="stat-note">Saved in your database</span></div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-icon mint">◷</span><span class="stat-caption">AVERAGE PREDICTED GRADE</span></div><div class="stat-value"><span id="analyticsAverage">—</span><small>/ 20</small></div><div class="stat-bottom"><span class="stat-note">Across saved predictions</span></div></article>
+        </div>
+        <article class="panel analytics-chart-panel"><div class="panel-heading"><div><h3>Recent prediction history</h3><p>Most recent five saved predictions</p></div><button class="subtle-button" id="refreshStats" type="button">↻ Refresh</button></div><div class="large-chart-wrap"><canvas id="analyticsChart"></canvas><div class="chart-empty" id="analyticsEmpty">No predictions saved yet. Run a grade prediction to begin tracking.</div></div></article>
+        <div class="footer-note">Every data point is a chance to learn <span>✦</span> <small>StudyPlanner  · Student Performance Assistant</small></div>
+      </section>
+
+      <section class="view" id="historyView">
+        <div class="page-intro"><div class="eyebrow"><span class="eyebrow-dot"></span> YOUR RESULTS</div><h1>Performance <span>history</span></h1><p class="subtitle">Review saved grade predictions from this project database.</p></div>
+        <article class="panel"><div class="panel-heading"><div><h3>Recent predictions</h3><p>Latest saved results</p></div><button class="subtle-button" type="button" id="historyRefresh">↻ Refresh</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>Predicted grade</th><th>Performance</th><th>Date</th></tr></thead><tbody id="historyRows"><tr><td colspan="4">Loading history...</td></tr></tbody></table></div><p class="small-note">Predictions created before user-specific history was added may be shared in this database.</p></article>
+      </section>
+
+      <section class="view" id="recommendationsView">
+        <div class="page-intro"><div class="eyebrow"><span class="eyebrow-dot"></span> PERSONALIZED GUIDANCE</div><h1>AI study <span>recommendations</span></h1><p class="subtitle">Practical suggestions based on your saved prediction results and study habits.</p></div>
+        <div class="recommendation-grid" id="recommendationCards">
+          <article class="panel recommendation-card"><span class="stat-icon purple">✦</span><h3>Build a steady routine</h3><p>Plan short, focused study sessions and review progress weekly.</p></article>
+          <article class="panel recommendation-card"><span class="stat-icon mint">✓</span><h3>Practice actively</h3><p>Use practice questions and explain concepts in your own words.</p></article>
+          <article class="panel recommendation-card"><span class="stat-icon peach">↗</span><h3>Track your progress</h3><p>Run a grade prediction after updating your study data to reflect on changes.</p></article>
+        </div>
+        <article class="panel recommendation-summary"><h3>Your latest prediction</h3><p id="recommendationSummary">Run a prediction to get more tailored guidance. These suggestions are educational guidance, not a guarantee of academic results.</p><a class="primary-button" href="#prediction" data-view="prediction">Make a prediction →</a></article>
+      </section>
+
+      <section class="view" id="tasksView">
+        <div class="page-intro"><div class="eyebrow"><span class="eyebrow-dot"></span> STAY ON TRACK</div><h1>Tasks &amp; <span>goals</span></h1><p class="subtitle">Keep assignments and study goals organized on this device.</p></div>
+        <article class="panel form-panel"><form id="taskForm" class="inline-form"><div class="field"><label for="taskTitle">Task or goal</label><input id="taskTitle" maxlength="120" required placeholder="e.g. Revise biology chapter 3"></div><div class="field"><label for="taskDue">Due date</label><input id="taskDue" type="date" required></div><button class="primary-button" type="submit">＋ Add task</button></form></article>
+        <article class="panel"><div class="panel-heading"><div><h3>Your task list</h3><p>Check items off when you finish them.</p></div><span class="updated-label" id="taskCount">0 tasks</span></div><div id="taskList" class="saved-list"></div></article>
+      </section>
+
+      <section class="view" id="timetableView">
+        <div class="page-intro"><div class="eyebrow"><span class="eyebrow-dot"></span> MAKE TIME FOR LEARNING</div><h1>Study <span>timetable</span></h1><p class="subtitle">Create a simple weekly schedule and keep it in your browser.</p></div>
+        <article class="panel"><form id="timetableForm" class="form-grid">
+          <div class="field"><label for="ttDay">Day</label><select id="ttDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
+          <div class="field"><label for="ttTime">Start time</label><input id="ttTime" type="time" required></div>
+          <div class="field"><label for="ttSubject">Subject</label><input id="ttSubject" maxlength="80" required placeholder="Mathematics"></div>
+          <div class="field"><label for="ttDuration">Duration (minutes)</label><input id="ttDuration" type="number" min="10" max="300" value="45" required></div>
+          <button class="primary-button" type="submit">＋ Add to timetable</button>
+        </form></article>
+        <article class="panel"><div class="panel-heading"><div><h3>Weekly schedule</h3><p>Your saved study sessions</p></div></div><div id="timetableList" class="saved-list"></div></article>
+      </section>
+
+      <section class="view" id="notesView">
+        <div class="page-intro"><div class="eyebrow"><span class="eyebrow-dot"></span> YOUR KNOWLEDGE SPACE</div><h1>Study <span>notes</span></h1><p class="subtitle">Create, edit and delete revision notes. Notes are stored in this browser.</p></div>
+        <article class="panel"><form id="noteForm" class="form-grid">
+          <div class="field"><label for="noteTitle">Note title</label><input id="noteTitle" maxlength="120" required placeholder="Chapter 1 — Key ideas"></div>
+          <div class="field"><label for="noteSubject">Subject</label><input id="noteSubject" maxlength="80" placeholder="Science"></div>
+          <div class="field full-field"><label for="noteContent">Note content</label><textarea id="noteContent" rows="5" maxlength="10000" required placeholder="Write your revision notes here..."></textarea></div>
+          <button class="primary-button" type="submit" id="noteSubmit">＋ Save note</button><button class="subtle-button" type="button" id="noteCancelEdit" hidden>Cancel edit</button>
+        </form></article>
+        <div id="notesList" class="notes-grid"></div>
+      </section>
+
+      <section class="view" id="quizView">
+        <div class="page-intro"><div class="eyebrow"><span class="eyebrow-dot"></span> CHECK YOUR KNOWLEDGE</div><h1>Quiz &amp; <span>practice</span></h1><p class="subtitle">Try a short general study-skills quiz and see your score.</p></div>
+        <article class="panel quiz-panel"><div id="quizQuestionArea"><p class="small-note">A short 5-question practice quiz. Select one answer per question.</p><div id="quizQuestions"></div><button class="primary-button" id="submitQuiz" type="button">Check my answers</button></div><div id="quizResult" class="quiz-result" role="status"></div></article>
+      </section>
+
+      <section class="view" id="focusView">
+        <div class="page-intro"><div class="eyebrow"><span class="eyebrow-dot"></span> FOCUS TIME</div><h1>Focus <span>timer</span></h1><p class="subtitle">Use a simple Pomodoro-style timer for focused work and breaks.</p></div>
+        <article class="panel timer-panel">
+          <div class="custom-timer-settings">
+            <label for="timerHours">Hours<input type="number" id="timerHours" min="0" max="99" value="0" inputmode="numeric"></label>
+            <label for="timerMinutes">Minutes<input type="number" id="timerMinutes" min="0" max="59" value="25" inputmode="numeric"></label>
+            <label for="timerSeconds">Seconds<input type="number" id="timerSeconds" min="0" max="59" value="0" inputmode="numeric"></label>
+            <button type="button" class="primary-button" id="timerSet">Set timer</button>
+          </div>
+          <div id="timerDisplay" class="timer-display">25:00</div>
+          <p id="timerStatus" class="subtitle" role="status">Set the time you want, then press Start.</p>
+          <div class="timer-controls"><button type="button" class="primary-button" id="timerStart">Start</button><button type="button" class="subtle-button" id="timerPause">Pause</button><button type="button" class="subtle-button" id="timerReset">Reset</button></div>
+        </article>
+      </section>
+
+     
+<!-- UPDATED PROFILE PAGE -->
+<section class="view" id="profileView">
+
+    <div class="page-intro">
+        <div class="eyebrow">
+            <span class="eyebrow-dot"></span> YOUR ACCOUNT
+        </div>
+
+        <h1>My <span>profile</span></h1>
+        <p class="subtitle">
+            Update your name and select your profile avatar.
+        </p>
+    </div>
+
+    <article class="panel form-panel profile-card">
+
+        <!-- Profile avatar preview -->
+        <div class="profile-preview">
+            <div class="profile-preview-avatar" id="profileGenderIcon">
+                👤
+            </div>
+
+            <div class="profile-preview-info">
+                <h3 id="profilePreviewName">Student</h3>
+                <p id="profilePreviewEmail">Log in to view your email</p>
+                <div id="profileGenderText">Select your gender</div>
+            </div>
+        </div>
+
+        <!-- Profile form: all fields must be inside this form -->
+        <form id="profileForm" class="form-grid">
+
+            <div class="field">
+                <label for="profileFullName">Full name</label>
+                <input
+                    type="text"
+                    id="profileFullName"
+                    name="name"
+                    maxlength="100"
+                    placeholder="Enter your full name"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="profileEmail">Email address</label>
+                <input
+                    type="email"
+                    id="profileEmail"
+                    name="email"
+                    placeholder="Enter your email address"
+                    autocomplete="email"
+                    required
+                >
+            </div>
+
+            <!-- Gender selection -->
+            <div class="field gender-field">
+                <label>Select gender</label>
+
+                <div class="gender-options">
+
+                    <label class="gender-option" for="genderMale">
+                        <input
+                            type="radio"
+                            name="profileGender"
+                            id="genderMale"
+                            value="Male"
+                            required
+                        >
+                        <span>👨 Male</span>
+                    </label>
+
+                    <label class="gender-option" for="genderFemale">
+                        <input
+                            type="radio"
+                            name="profileGender"
+                            id="genderFemale"
+                            value="Female"
+                            required
+                        >
+                        <span>👩 Female</span>
+                    </label>
+
+                </div>
+
+                <p class="gender-hint">
+                    Choose Male or Female, then click Save profile.
+                </p>
+            </div>
+
+            <button class="primary-button" type="submit">
+                Save profile
+            </button>
+
+        </form>
+
+        <p
+            id="profileMessage"
+            class="small-note"
+            role="status"
+            aria-live="polite"
+        >Log in to view your profile.</p>
+
+        <button
+            type="button"
+            class="subtle-button"
+            id="profileAccountButton"
+        >
+            Open account / login
+        </button>
+
+    </article>
+</section>
+
+      <section class="view" id="settingsView">
+        <div class="page-intro"><div class="eyebrow"><span class="eyebrow-dot"></span> MAKE IT YOURS</div><h1>App <span>settings</span></h1><p class="subtitle">Adjust your StudyPlanner experience.</p></div>
+        <article class="panel settings-panel"><div class="setting-row"><div><h3>Study reminders</h3><p>Browser reminders are not enabled in this version. Use your timetable and task due dates to plan ahead.</p></div><span class="settings-tag">Planning only</span></div><div class="setting-row"><div><h3>Local data</h3><p>Tasks, notes and timetable entries are stored in this browser on this device.</p></div><button type="button" class="subtle-button" id="exportData">Export my local data</button></div></article>
+      </section>
+
+      <section class="view" id="helpView">
+        <div class="page-intro"><div class="eyebrow"><span class="eyebrow-dot"></span> WE'RE HERE TO HELP</div><h1>Help &amp; <span>about</span></h1><p class="subtitle">A quick guide to using StudyPlanner .</p></div>
+        <article class="panel help-content"><h3>About StudyPlanner </h3><p>StudyPlanner  combines study planning tools with a machine-learning grade estimate to help students reflect on their learning.</p><h3>How to use it</h3><ol><li>Create an account from the profile popup if you want to use login features.</li><li>Use Study planner to add study sessions.</li><li>Use Grade prediction to estimate a grade from the student information form.</li><li>Review saved results in Progress analytics and Performance history.</li><li>Use Notes, Tasks, Timetable and Focus timer to organize your learning.</li></ol><h3>Important note</h3><p>Predicted grades are estimates from the trained model, not guarantees or professional academic assessments.</p></article>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- Account Popup -->
+  <div class="account-overlay" id="accountOverlay" style="display: none;">
+    <div class="account-modal">
+      <button type="button" class="account-close" id="closeAccount" aria-label="Close account window">&times;</button>
+
+      <h2>Welcome to <span>StudyPlanner </span></h2>
+      <p>Sign in or create your student account.</p>
+
+      <div id="accountStatus" class="account-status" role="status">Checking account status...</div>
+
+      <button type="button" id="logoutButton" class="subtle-button" style="display:none;width:100%;margin-bottom:15px;">Logout</button>
+
+      <div class="account-tabs">
+        <button type="button" id="loginTab" class="account-tab active">Login</button>
+        <button type="button" id="signupTab" class="account-tab">Sign Up</button>
+      </div>
+
+      <form id="accountForm">
+        <label for="accountName" id="accountNameLabel" style="display:none;">Your name</label>
+        <input type="text" id="accountName" placeholder="Your name" style="display:none;">
+
+        <label for="accountEmail">Email address</label>
+        <input type="email" id="accountEmail" placeholder="Enter your email" required>
+
+        <label for="accountPassword">Password</label>
+        <input type="password" id="accountPassword" placeholder="Enter your password" minlength="6" required>
+
+        <label for="accountConfirmPassword" id="confirmPasswordLabel" style="display:none;">Re-enter password</label>
+        <input type="password" id="accountConfirmPassword" placeholder="Re-enter your password" minlength="8" autocomplete="new-password" style="display:none;">
+
+        <p id="passwordRules" class="password-rules" style="display:none;">Use at least 8 characters with uppercase, lowercase, a number and a special character.</p>
+
+        <button type="submit" class="primary-button full-button" id="accountSubmit">Login</button>
+        <p id="accountMessage" role="status"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Load scripts after page HTML -->
+  <script src="{{ url_for('static', filename='js/script.js', v='20261031-profilefix1') }}"></script>
+  <script src="{{ url_for('static', filename='js/profile-gender.js', v='20261031-profilefix1') }}"></script>
+  <script src="{{ url_for('static', filename='js/calendar.js', v='20261031-profilefix1') }}"></script>
+
+</body>
+</html>
